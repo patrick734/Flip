@@ -17,6 +17,8 @@ import argparse
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -35,11 +37,19 @@ FIRST_BUY_MIN = 0.17  # the smallest first buy any regular sniper has bought (0x
 PM_TOPIC = "0x" + "0" * 24 + POOL_MANAGER[2:].lower()
 
 
-def rpc(method, params):
+def rpc(method, params, tries=6):
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
     req = urllib.request.Request(RPC, body, {"content-type": "application/json", "user-agent": "curl/8.5.0"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        out = json.load(r)
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                out = json.load(r)
+            break
+        except urllib.error.HTTPError as e:
+            # The public RPC rate-limits bursts (429) and sometimes hiccups (5xx): wait a little and try again.
+            if e.code not in (429, 500, 502, 503, 504) or attempt == tries - 1:
+                raise
+            time.sleep(1.5 * (attempt + 1))
     if "error" in out:
         raise RuntimeError(out["error"])
     return out["result"]
