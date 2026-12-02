@@ -7,7 +7,7 @@ import { usePublicClient, useSignMessage, useWriteContract } from "wagmi";
 import { ELYSIUM } from "@/config/site";
 import { flipGameAbi } from "./abis";
 import { commitOf, game, keepSecret, randomSeed, savedSecret, secretFromSignature, secretMessage, type Game } from "./flip";
-import { explain, useReadyWallet } from "./hooks";
+import { confirmed, explain, useReadyWallet } from "./hooks";
 
 export type Msg = { text: string; tx?: string; id?: bigint } | null;
 
@@ -28,7 +28,7 @@ export function useFlip(onDone?: () => unknown) {
       await ensure();
       const hash = await send();
       setBusy(`${label}…`);
-      const r = await pc!.waitForTransactionReceipt({ hash });
+      const r = await confirmed(pc!, hash);
       const created = parseEventLogs({ abi: flipGameAbi, logs: r.logs, eventName: "GameCreated" })[0];
       const id = created?.args.id;
       setMsg({ text: done({ id }), tx: hash, id });
