@@ -1,0 +1,10 @@
+{
+  "chainId": 99901,
+  "deployBlock": 15030048,
+  "owner": "0xa3ee4d303BD1209b919108ba04A26E8f97E74413",
+  "treasury": "0xa3ee4d303BD1209b919108ba04A26E8f97E74413",
+  "FlipFeeVault": "0x419489b21Fe4F72Cf3C20c7E2A4D9bb2c6a9fede",
+  "FlipGame": "0x8f408342d52fC77fb180D33Eef008dF06F106D31",
+  "cutBps": 250,
+  "minStake": "10000000000000000"
+}

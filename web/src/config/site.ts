@@ -11,8 +11,8 @@ export const SITE = {
 
   /** On-chain addresses on Elysium mainnet (chain 99901). Empty = not deployed yet. */
   addresses: {
-    game: "" as `0x${string}` | "",
-    feeVault: "" as `0x${string}` | "",
+    game: "0x8f408342d52fC77fb180D33Eef008dF06F106D31" as `0x${string}` | "",
+    feeVault: "0x419489b21Fe4F72Cf3C20c7E2A4D9bb2c6a9fede" as `0x${string}` | "",
     /** The $FLIP buyback-and-burn vault, deployed after $FLIP launches. */
     burnVault: "" as `0x${string}` | "",
     /** The $FLIP token, once launched on Montra. */
