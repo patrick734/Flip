@@ -13,6 +13,10 @@ import {FlipFeeVault} from "../src/FlipFeeVault.sol";
  * After $FLIP launches on Montra: deploys the buyback-and-burn vault for the $FLIP/HYPE pool and makes it the fee
  * vault's treasury, so every cut buys and burns $FLIP. Pool settings come from the pool's Initialize event.
  *
+ * Montra's pool hook rejects a swap that stops partway at a price limit, so each burn must complete in full: batches
+ * are kept small (MAX_BATCH) and the price limit wide (MAX_IMPACT_BPS, at most 15%). If a batch would ever move the
+ * price further, the burn reverts and nothing is spent; the owner can then lower MAX_BATCH with setSettings.
+ *
  *   TOKEN=0x… POOL_FEE=… TICK_SPACING=… HOOKS=0x… FEE_VAULT=0x… \
  *     forge script script/DeployBurn.s.sol --rpc-url <elysium rpc> --broadcast --account <keystore>
  */
@@ -29,12 +33,12 @@ contract DeployBurn is Script {
             hooks: IHooks(vm.envAddress("HOOKS"))
         });
         BuybackAndBurnVault.Settings memory s = BuybackAndBurnVault.Settings({
-            threshold: vm.envOr("THRESHOLD", uint256(0.5 ether)),
-            maxBatch: vm.envOr("MAX_BATCH", uint256(5 ether)),
-            cooldown: uint32(vm.envOr("COOLDOWN", uint256(1 hours))),
+            threshold: vm.envOr("THRESHOLD", uint256(0.2 ether)),
+            maxBatch: vm.envOr("MAX_BATCH", uint256(1 ether)),
+            cooldown: uint32(vm.envOr("COOLDOWN", uint256(30 minutes))),
             bountyBps: uint16(vm.envOr("BOUNTY_BPS", uint256(50))),
             bountyCap: vm.envOr("BOUNTY_CAP", uint256(0.05 ether)),
-            maxImpactBps: uint16(vm.envOr("MAX_IMPACT_BPS", uint256(300)))
+            maxImpactBps: uint16(vm.envOr("MAX_IMPACT_BPS", uint256(1500)))
         });
         vm.startBroadcast();
         burn = new BuybackAndBurnVault(POOL_MANAGER, key, token, vm.envOr("OWNER", msg.sender), s);

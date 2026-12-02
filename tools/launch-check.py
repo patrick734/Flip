@@ -163,6 +163,9 @@ def cmd_report(token, want_x, want_site):
             warn.append(f"The X link is {url}, not {want_x}.")
         if not re.search(r"(x|twitter)\.com/|t\.me/", url) and want_site and want_site.rstrip("/").lower() not in url.lower():
             warn.append(f"The website is {url}, not {want_site}.")
+        stem = re.match(r"https?://(?:www\.)?([^./]+)\.fun/?$", url)
+        if not want_site and stem and stem.group(1).lower() in {x.lower() for x in t if len(x) < 40}:
+            warn.append(f"{url} looks like Montra's pre-filled guess from the token name, not a site you run.")
     if not any(not re.search(r"(x|twitter)\.com/|t\.me/|ipfs", s) for s in links):
         warn.append("No website in the launch: launches with one drew the bigger snipers far more often.")
     lo, hi = FIRST_BUY_RANGE

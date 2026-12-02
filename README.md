@@ -34,7 +34,9 @@ Why it's fair:
 $FLIP launches, `DeployBurn.s.sol` deploys a `BuybackAndBurnVault` for the $FLIP/HYPE pool and makes it the fee
 vault's treasury. From then on, anyone can call `withdraw()` on the fee vault and then `triggerBurn` on the burn vault
 to buy $FLIP and send it to the burn address. The burn vault is the one tested and used in Stockdrip; it limits price
-impact per swap and never lets the owner take the HYPE or the token.
+impact per swap and never lets the owner take the HYPE or the token. Montra's pool hook rejects a swap that stops partway at a price
+limit, so the burn vault is deployed with small batches (at most 1 HYPE) and the widest price limit (15%), so each burn
+completes in full. `test/BurnFork.t.sol` checks this against the live $FLIP pool.
 
 The owner can change the cut within its cap and the minimum stake. Nothing else.
 

@@ -16,7 +16,7 @@ export const SITE = {
     /** The $FLIP buyback-and-burn vault, deployed after $FLIP launches. */
     burnVault: "" as `0x${string}` | "",
     /** The $FLIP token, once launched on Montra. */
-    token: "" as `0x${string}` | "",
+    token: "0x8229c519f1ad02c784c9fbacdaf86993aa342539" as `0x${string}` | "",
   },
 
   /** Quick picks for a stake, in HYPE. */
