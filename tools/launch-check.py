@@ -31,7 +31,7 @@ SECONDS_PER_BLOCK = 0.105
 FIRST_BLOCKS = 5
 MIN_FIRST_BUY = 0.1  # launches with a smaller first buy are skipped in `bots`
 REGULAR = 4  # a wallet counts as a regular sniper after this many launches in the window
-FIRST_BUY_RANGE = (0.4, 1.0)  # the range that drew the most sniper buys in the last check
+FIRST_BUY_MIN = 0.17  # the smallest first buy any regular sniper has bought (0xb684, 0x99e3); run `bots` for today's
 PM_TOPIC = "0x" + "0" * 24 + POOL_MANAGER[2:].lower()
 
 
@@ -168,9 +168,8 @@ def cmd_report(token, want_x, want_site):
             warn.append(f"{url} looks like Montra's pre-filled guess from the token name, not a site you run.")
     if not any(not re.search(r"(x|twitter)\.com/|t\.me/|ipfs", s) for s in links):
         warn.append("No website in the launch: launches with one drew the bigger snipers far more often.")
-    lo, hi = FIRST_BUY_RANGE
-    if not lo <= buy <= hi:
-        warn.append(f"First buy {buy:g} HYPE is outside {lo}-{hi} HYPE, the range that drew the most sniper buys in the last check.")
+    if buy < FIRST_BUY_MIN:
+        warn.append(f"First buy {buy:g} HYPE is below {FIRST_BUY_MIN} HYPE, the smallest any regular sniper has bought.")
 
     bots = first_buyers(token, block, creator)
     print(f"\nWallets that bought in the first {FIRST_BLOCKS} blocks: {len(bots)}, together {sum(bots.values()):.1f}% of supply")
